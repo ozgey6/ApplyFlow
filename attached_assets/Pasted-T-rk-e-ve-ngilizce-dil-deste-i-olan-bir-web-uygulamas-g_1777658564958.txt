@@ -1,0 +1,96 @@
+Türkçe ve İngilizce dil desteği olan bir web uygulaması geliştirmek istiyorum.
+
+Uygulamanın adı “ApplyVault” olsun.
+
+Amaç:
+Staj ve iş başvurularında hangi şirkete hangi CV versiyonunun gönderildiğini, hangi pozisyona başvurulduğunu, başvuru durumunu, dosyaları ve iletişim süreçlerini (LinkedIn ve e-posta) tek bir yerden takip etmek.
+
+Teknoloji:
+
+* Next.js kullan
+* Modern, sade ve kullanıcı dostu bir arayüz tasarla
+* İleride Supabase database, authentication ve file storage entegrasyonu yapılabilecek şekilde yapılandır
+* Vercel’e deploy edilebilir bir proje yapısı kur
+
+Temel özellikler:
+
+1. Başvuru ekleme formu
+
+* Şirket adı
+* Pozisyon adı
+* Başvuru platformu: LinkedIn, Youthall, Kariyer.net, E-posta, Şirket sitesi, Diğer
+* Başvuru tarihi
+* Başvuru durumu: Başvuruldu, Beklemede, Mülakat, Reddedildi, Kabul edildi
+* Notlar
+* CV dosyası yükleme alanı (PDF + Word)
+* Cover letter / ön yazı dosyası yükleme alanı
+
+LinkedIn iletişim takibi:
+
+* HR ile iletişime geçildi mi? (Evet / Hayır)
+* Ekip (Team) ile iletişime geçildi mi? (Evet / Hayır)
+* LinkedIn iletişim notu (örnek: "HR’a mesaj atıldı, dönüş bekleniyor")
+
+E-posta iletişim takibi:
+
+* E-posta gönderildi mi? (Evet / Hayır)
+* Gönderilen e-posta adresi
+* E-posta tarihi
+* E-posta notu (örnek: "Başvuru maili atıldı")
+
+Koşullu alanlar:
+
+* Eğer “E-posta gönderildi mi?” = Evet ise e-posta adresi ve tarih alanları gösterilsin
+* Eğer Hayır ise bu alanlar gizlensin
+
+2. Dashboard
+
+* Tüm başvuruları tablo halinde göster
+* Şirket adı, pozisyon, tarih, platform, durum ve dosyalar görünsün
+* LinkedIn iletişim kolonları:
+
+  * HR contacted
+  * Team contacted
+* Email sent kolonu
+* Duruma göre filtreleme
+* Şirket adına göre arama
+* Başvuruyu düzenleme ve silme butonları
+
+3. Özet kartları (dashboard üstünde)
+
+* Toplam başvuru
+* Mülakat aşamasında olanlar
+* Reddedilenler
+* Kabul edilenler
+
+4. Dil değiştirme özelliği
+
+* Ayarlar sayfasında Türkçe / İngilizce dil seçeneği olsun
+* Kullanıcı dili değiştirdiğinde tüm arayüz değişsin
+* Varsayılan dil Türkçe olsun
+
+5. Sayfalar
+
+* Dashboard
+* Yeni Başvuru Ekle
+* Başvuru Detayı
+* Ayarlar
+
+6. Tasarım
+
+* Minimal, modern ve temiz tasarım
+* Soft renkler
+* Yuvarlatılmış kartlar
+* Sade ikonlar
+* Öğrenciler ve yeni mezunlar için anlaşılır UX
+
+7. Gelecekte eklenecek özellikler için uygun yapı:
+
+* Supabase ile kullanıcı girişi
+* Supabase Storage ile dosya saklama
+* Word to PDF conversion
+* AI destekli CV-ilan uyum analizi
+* Follow-up ve next action takibi
+
+Amaç:
+Önce çalışan, sade ve düzgün görünen bir MVP oluştur. Kod yapısı ileride geliştirilebilir olsun.
