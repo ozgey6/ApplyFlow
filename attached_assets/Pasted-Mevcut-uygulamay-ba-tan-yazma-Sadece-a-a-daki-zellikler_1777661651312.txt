@@ -1,0 +1,161 @@
+Mevcut uygulamayı baştan yazma. Sadece aşağıdaki özellikleri ekle ve arayüzü sade tut.
+
+GENEL AMAÇ:
+Uygulama basit, temiz ve kolay anlaşılır olmalı. Kullanıcıyı yormamalı. Gereksiz karmaşıklık eklenmemeli.
+
+---
+
+1. GECE MODU (DARK MODE)
+
+Ayarlar sayfasına tema seçimi ekle:
+
+* Açık Mod
+* Koyu Mod
+
+Koyu modda:
+
+* Arka plan koyu (siyah veya koyu gri)
+* Yazılar beyaz
+* Kartlar koyu gri
+
+ÖNEMLİ:
+
+* Seçim kaydedilsin
+* Sayfa yenilenince korunmalı
+* Tasarım sade ve göz yormayan olsun
+
+---
+
+2. BAŞVURU FORMU İYİLEŞTİRMELERİ
+
+Forma şu alanı ekle:
+
+* Başvuru linki (opsiyonel)
+
+Dashboard’da:
+
+* Link varsa küçük bir ikon göster
+* Tıklanınca yeni sekmede açılsın
+
+---
+
+3. DEADLINE (SÜREÇ TAKİBİ)
+
+Forma şu soruyu ekle:
+
+“Bu başvuru için bir deadline var mı?”
+
+* Eğer “Hayır” → ek alan gösterme
+* Eğer “Evet” → aç:
+
+  * Tür:
+
+    * Video mülakat
+    * Case study
+    * Evrak gönderimi
+    * Follow-up
+    * Diğer
+
+  * Son tarih
+
+  * Kısa not (opsiyonel)
+
+ÖNEMLİ:
+
+* Zorunlu olmasın
+* Form sade kalsın
+
+---
+
+4. GÖREVLER SAYFASI
+
+Navigasyona ekle:
+
+* “Görevler”
+
+Bu sayfada:
+
+* Deadline’lı tüm görevleri göster
+
+Her görev:
+
+* Şirket
+* Tür
+* Son tarih
+* Durum (Bekliyor / Tamamlandı)
+
+Tasarım:
+
+* Liste veya kart
+* Basit ve ferah
+
+---
+
+5. OTOMATİK GÖREV
+
+Eğer deadline girildiyse:
+
+* Otomatik görev oluştur
+* Kullanıcı tekrar eklemesin
+
+---
+
+6. DASHBOARD GÜNCELLEME
+
+Dashboard’a küçük alan ekle:
+
+“Yaklaşan Görevler”
+
+* Sadece en yakın 3 görev
+
+Ayrıca:
+
+* Deadline olan başvurularda küçük ikon göster
+
+---
+
+7. PLANLANANLAR SAYFASI
+
+Navigasyona ekle:
+
+* “Planlananlar”
+
+Amaç:
+Henüz başvurulmamış ilanları takip etmek
+
+Alanlar:
+
+* Şirket
+* Pozisyon
+* Başvuru linki
+* Kısa not
+* (opsiyonel) planlanan tarih
+
+Buton:
+
+* “Başvuruya dönüştür”
+
+→ Tıklanınca başvuru listesine ekle
+
+---
+
+8. SADALİK KURALLARI
+
+* Gereksiz alan ekleme
+* Dashboard’da sadece özet göster
+* Detayları sadece detay sayfasında göster
+* Alanları sıkıştırma, boşluk bırak
+* Kullanıcı 3 saniyede anlayabilmeli
+
+---
+
+9. YAPILMAYACAKLAR
+
+* Bildirim sistemi yok
+* Günlük hatırlatma yok
+* Karmaşık yapı yok
+
+---
+
+AMAÇ:
+Basit ama güçlü bir başvuru ve süreç takip sistemi oluşturmak.

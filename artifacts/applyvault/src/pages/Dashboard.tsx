@@ -2,8 +2,10 @@ import { useState, useMemo } from "react";
 import { useApplications } from "@/hooks/use-applications";
 import { useLanguage } from "@/hooks/use-language";
 import { Link, useLocation } from "wouter";
-import { ApplicationStatus } from "@/types/application";
+import { ApplicationStatus, DeadlineType } from "@/types/application";
 import { StatusBadge } from "@/components/StatusBadge";
+import { format, isPast, isToday } from "date-fns";
+import { tr, enUS } from "date-fns/locale";
 import {
   Plus,
   Search,
@@ -15,6 +17,9 @@ import {
   Clock,
   Check,
   Minus,
+  ExternalLink,
+  AlertCircle,
+  Circle,
 } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import {
@@ -46,9 +51,11 @@ import {
 import { Card, CardContent } from "@/components/ui/card";
 
 export default function Dashboard() {
-  const { applications, isLoaded, deleteApplication } = useApplications();
-  const { t } = useLanguage();
+  const { applications, isLoaded, deleteApplication, toggleDeadlineCompleted } =
+    useApplications();
+  const { t, language } = useLanguage();
   const [, setLocation] = useLocation();
+  const locale = language === "tr" ? tr : enUS;
 
   const [search, setSearch] = useState("");
   const [statusFilter, setStatusFilter] = useState<string>("all");
@@ -71,13 +78,22 @@ export default function Dashboard() {
       );
   }, [applications, search, statusFilter]);
 
-  const stats = useMemo(() => {
-    return {
-      total: applications.length,
-      interviews: applications.filter((a) => a.status === "Mülakat").length,
-      rejected: applications.filter((a) => a.status === "Reddedildi").length,
-      accepted: applications.filter((a) => a.status === "Kabul edildi").length,
-    };
+  const stats = useMemo(() => ({
+    total: applications.length,
+    interviews: applications.filter((a) => a.status === "Mülakat").length,
+    rejected: applications.filter((a) => a.status === "Reddedildi").length,
+    accepted: applications.filter((a) => a.status === "Kabul edildi").length,
+  }), [applications]);
+
+  const upcomingTasks = useMemo(() => {
+    return applications
+      .filter((a) => a.hasDeadline && a.deadlineDate && !a.deadlineCompleted)
+      .sort(
+        (a, b) =>
+          new Date(a.deadlineDate!).getTime() -
+          new Date(b.deadlineDate!).getTime()
+      )
+      .slice(0, 3);
   }, [applications]);
 
   const handleDelete = () => {
@@ -117,59 +133,99 @@ export default function Dashboard() {
               <Briefcase className="w-4 h-4" />
             </div>
             <div>
-              <p className="text-xs text-muted-foreground">
-                {t.dashboard.totalApplications}
-              </p>
+              <p className="text-xs text-muted-foreground">{t.dashboard.totalApplications}</p>
               <h3 className="text-xl font-semibold mt-0.5">{stats.total}</h3>
             </div>
           </CardContent>
         </Card>
         <Card className="border-border shadow-none">
           <CardContent className="p-5 flex items-center gap-4">
-            <div className="p-2.5 bg-blue-50 text-blue-600 rounded-lg">
+            <div className="p-2.5 bg-blue-50 dark:bg-blue-950/40 text-blue-600 rounded-lg">
               <Clock className="w-4 h-4" />
             </div>
             <div>
-              <p className="text-xs text-muted-foreground">
-                {t.dashboard.interviews}
-              </p>
-              <h3 className="text-xl font-semibold mt-0.5">
-                {stats.interviews}
-              </h3>
+              <p className="text-xs text-muted-foreground">{t.dashboard.interviews}</p>
+              <h3 className="text-xl font-semibold mt-0.5">{stats.interviews}</h3>
             </div>
           </CardContent>
         </Card>
         <Card className="border-border shadow-none">
           <CardContent className="p-5 flex items-center gap-4">
-            <div className="p-2.5 bg-red-50 text-red-500 rounded-lg">
+            <div className="p-2.5 bg-red-50 dark:bg-red-950/40 text-red-500 rounded-lg">
               <XCircle className="w-4 h-4" />
             </div>
             <div>
-              <p className="text-xs text-muted-foreground">
-                {t.dashboard.rejected}
-              </p>
-              <h3 className="text-xl font-semibold mt-0.5">
-                {stats.rejected}
-              </h3>
+              <p className="text-xs text-muted-foreground">{t.dashboard.rejected}</p>
+              <h3 className="text-xl font-semibold mt-0.5">{stats.rejected}</h3>
             </div>
           </CardContent>
         </Card>
         <Card className="border-border shadow-none">
           <CardContent className="p-5 flex items-center gap-4">
-            <div className="p-2.5 bg-green-50 text-green-600 rounded-lg">
+            <div className="p-2.5 bg-green-50 dark:bg-green-950/40 text-green-600 rounded-lg">
               <CheckCircle2 className="w-4 h-4" />
             </div>
             <div>
-              <p className="text-xs text-muted-foreground">
-                {t.dashboard.accepted}
-              </p>
-              <h3 className="text-xl font-semibold mt-0.5">
-                {stats.accepted}
-              </h3>
+              <p className="text-xs text-muted-foreground">{t.dashboard.accepted}</p>
+              <h3 className="text-xl font-semibold mt-0.5">{stats.accepted}</h3>
             </div>
           </CardContent>
         </Card>
       </div>
+
+      {upcomingTasks.length > 0 && (
+        <div className="space-y-2">
+          <div className="flex items-center justify-between">
+            <h2 className="text-sm font-medium text-muted-foreground">
+              {t.dashboard.upcomingTasks}
+            </h2>
+            <Link href="/tasks">
+              <button className="text-xs text-primary hover:underline">
+                {t.dashboard.viewAll}
+              </button>
+            </Link>
+          </div>
+          <div className="border border-border rounded-lg overflow-hidden divide-y divide-border/50">
+            {upcomingTasks.map((app) => {
+              const d = new Date(app.deadlineDate!);
+              const isUrgent = isPast(d) || isToday(d);
+              return (
+                <div
+                  key={app.id}
+                  className="flex items-center gap-3 px-4 py-3 bg-card hover:bg-muted/30 transition-colors cursor-pointer"
+                  onClick={() => setLocation(`/application/${app.id}`)}
+                >
+                  <button
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      toggleDeadlineCompleted(app.id);
+                    }}
+                    className="text-muted-foreground hover:text-primary transition-colors shrink-0"
+                  >
+                    <Circle className="w-4 h-4" />
+                  </button>
+                  <div className="flex-1 min-w-0">
+                    <span className="text-sm font-medium">{app.companyName}</span>
+                    <span className="text-xs text-muted-foreground ml-2">
+                      {app.deadlineType
+                        ? t.deadlineTypes[app.deadlineType as DeadlineType]
+                        : ""}
+                    </span>
+                  </div>
+                  <span
+                    className={`text-xs flex items-center gap-1 shrink-0 ${
+                      isUrgent ? "text-red-500 font-medium" : "text-muted-foreground"
+                    }`}
+                  >
+                    {isUrgent && <AlertCircle className="w-3 h-3" />}
+                    {format(d, "d MMM", { locale })}
+                  </span>
+                </div>
+              );
+            })}
+          </div>
+        </div>
+      )}
 
       <div className="space-y-4">
         <div className="flex flex-col sm:flex-row gap-3">
@@ -190,13 +246,11 @@ export default function Dashboard() {
               </SelectTrigger>
               <SelectContent>
                 <SelectItem value="all">{t.dashboard.allStatuses}</SelectItem>
-                {(Object.keys(t.status) as ApplicationStatus[]).map(
-                  (status) => (
-                    <SelectItem key={status} value={status}>
-                      {t.status[status]}
-                    </SelectItem>
-                  )
-                )}
+                {(Object.keys(t.status) as ApplicationStatus[]).map((status) => (
+                  <SelectItem key={status} value={status}>
+                    {t.status[status]}
+                  </SelectItem>
+                ))}
               </SelectContent>
             </Select>
           </div>
@@ -206,22 +260,12 @@ export default function Dashboard() {
           <Table>
             <TableHeader>
               <TableRow className="hover:bg-transparent border-b border-border">
-                <TableHead className="w-[200px] py-3 font-medium">
-                  {t.table.company}
-                </TableHead>
-                <TableHead className="py-3 font-medium">
-                  {t.table.position}
-                </TableHead>
-                <TableHead className="py-3 font-medium">
-                  {t.table.status}
-                </TableHead>
+                <TableHead className="py-3 font-medium">{t.table.company}</TableHead>
+                <TableHead className="py-3 font-medium">{t.table.position}</TableHead>
+                <TableHead className="py-3 font-medium">{t.table.status}</TableHead>
                 <TableHead className="py-3 font-medium">LinkedIn</TableHead>
-                <TableHead className="py-3 font-medium">
-                  {t.table.email}
-                </TableHead>
-                <TableHead className="py-3 font-medium text-right">
-                  {t.table.actions}
-                </TableHead>
+                <TableHead className="py-3 font-medium">{t.table.email}</TableHead>
+                <TableHead className="py-3 font-medium text-right">{t.table.actions}</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
@@ -242,21 +286,39 @@ export default function Dashboard() {
                     className="cursor-pointer hover:bg-muted/40 border-b border-border/50 last:border-0"
                     onClick={() => setLocation(`/application/${app.id}`)}
                   >
-                    <TableCell className="py-4 font-medium">
-                      {app.companyName}
+                    <TableCell className="py-4">
+                      <div className="flex items-center gap-1.5">
+                        <span className="font-medium">{app.companyName}</span>
+                        {app.applicationLink && (
+                          <a
+                            href={app.applicationLink}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            onClick={(e) => e.stopPropagation()}
+                            className="text-muted-foreground/50 hover:text-primary transition-colors"
+                          >
+                            <ExternalLink className="w-3 h-3" />
+                          </a>
+                        )}
+                        {app.hasDeadline && app.deadlineDate && !app.deadlineCompleted && (
+                          <AlertCircle
+                            className={`w-3 h-3 ${
+                              isPast(new Date(app.deadlineDate)) || isToday(new Date(app.deadlineDate))
+                                ? "text-red-500"
+                                : "text-amber-500"
+                            }`}
+                          />
+                        )}
+                      </div>
                     </TableCell>
-                    <TableCell className="py-4 text-muted-foreground">
-                      {app.position}
-                    </TableCell>
+                    <TableCell className="py-4 text-muted-foreground">{app.position}</TableCell>
                     <TableCell className="py-4">
                       <StatusBadge status={app.status} />
                     </TableCell>
                     <TableCell className="py-4">
                       <span className="text-sm text-muted-foreground inline-flex items-center gap-2">
                         <span className="inline-flex items-center gap-1">
-                          <span className="text-xs text-muted-foreground/60">
-                            {t.table.hr}
-                          </span>
+                          <span className="text-xs text-muted-foreground/60">{t.table.hr}</span>
                           {app.linkedinHrContacted ? (
                             <Check className="w-3.5 h-3.5 text-green-600" />
                           ) : (
@@ -265,9 +327,7 @@ export default function Dashboard() {
                         </span>
                         <span className="text-muted-foreground/30">·</span>
                         <span className="inline-flex items-center gap-1">
-                          <span className="text-xs text-muted-foreground/60">
-                            {t.table.team}
-                          </span>
+                          <span className="text-xs text-muted-foreground/60">{t.table.team}</span>
                           {app.linkedinTeamContacted ? (
                             <Check className="w-3.5 h-3.5 text-green-600" />
                           ) : (
@@ -278,13 +338,11 @@ export default function Dashboard() {
                     </TableCell>
                     <TableCell className="py-4">
                       {app.emailSent ? (
-                        <span className="text-sm text-green-700 bg-green-50 px-2 py-0.5 rounded-full font-medium">
+                        <span className="text-sm text-green-700 dark:text-green-400 bg-green-50 dark:bg-green-950/40 px-2 py-0.5 rounded-full font-medium">
                           {t.table.emailSent}
                         </span>
                       ) : (
-                        <span className="text-sm text-muted-foreground/40">
-                          —
-                        </span>
+                        <span className="text-sm text-muted-foreground/40">—</span>
                       )}
                     </TableCell>
                     <TableCell
@@ -321,16 +379,11 @@ export default function Dashboard() {
         </div>
       </div>
 
-      <AlertDialog
-        open={!!deleteId}
-        onOpenChange={(open) => !open && setDeleteId(null)}
-      >
+      <AlertDialog open={!!deleteId} onOpenChange={(open) => !open && setDeleteId(null)}>
         <AlertDialogContent>
           <AlertDialogHeader>
             <AlertDialogTitle>{t.table.delete}</AlertDialogTitle>
-            <AlertDialogDescription>
-              {t.table.deleteConfirm}
-            </AlertDialogDescription>
+            <AlertDialogDescription>{t.table.deleteConfirm}</AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
             <AlertDialogCancel>{t.table.deleteCancel}</AlertDialogCancel>

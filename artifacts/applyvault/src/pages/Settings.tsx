@@ -1,37 +1,72 @@
 import { useLanguage } from "@/hooks/use-language";
+import { useTheme } from "@/hooks/use-theme";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Label } from "@/components/ui/label";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 
 export default function Settings() {
   const { t, language, setLanguage } = useLanguage();
+  const { theme, setTheme } = useTheme();
 
   return (
-    <div className="max-w-2xl mx-auto space-y-8 animate-in fade-in duration-500">
-      <div>
-        <h1 className="text-3xl font-bold tracking-tight">{t.app.settings}</h1>
-      </div>
+    <div className="max-w-xl mx-auto space-y-6">
+      <h1 className="text-xl font-semibold tracking-tight">{t.app.settings}</h1>
 
-      <Card className="shadow-sm">
-        <CardHeader>
-          <CardTitle>{t.app.language}</CardTitle>
-          <CardDescription>
-            {language === 'tr' ? 'Uygulama arayüzü için tercih ettiğiniz dili seçin.' : 'Select your preferred language for the application interface.'}
+      <Card className="shadow-none border-border">
+        <CardHeader className="px-6 pt-5 pb-3">
+          <CardTitle className="text-sm font-medium">{t.app.language}</CardTitle>
+          <CardDescription className="text-xs">
+            {language === "tr"
+              ? "Uygulama arayüzü için dil seçin."
+              : "Select your preferred language."}
           </CardDescription>
         </CardHeader>
-        <CardContent>
-          <RadioGroup 
-            value={language} 
+        <CardContent className="px-6 pb-5">
+          <RadioGroup
+            value={language}
             onValueChange={(val) => setLanguage(val as "tr" | "en")}
-            className="space-y-3"
+            className="space-y-2"
+            data-testid="radio-language"
           >
-            <div className="flex items-center space-x-3 space-y-0 p-3 rounded-md border border-transparent hover:bg-muted/50 transition-colors">
+            <div className="flex items-center gap-3 py-2 px-3 rounded-md hover:bg-muted/50 transition-colors cursor-pointer">
               <RadioGroupItem value="tr" id="tr" />
-              <Label htmlFor="tr" className="flex-1 cursor-pointer font-medium">Türkçe</Label>
+              <Label htmlFor="tr" className="cursor-pointer font-normal text-sm flex-1">
+                Türkçe
+              </Label>
             </div>
-            <div className="flex items-center space-x-3 space-y-0 p-3 rounded-md border border-transparent hover:bg-muted/50 transition-colors">
+            <div className="flex items-center gap-3 py-2 px-3 rounded-md hover:bg-muted/50 transition-colors cursor-pointer">
               <RadioGroupItem value="en" id="en" />
-              <Label htmlFor="en" className="flex-1 cursor-pointer font-medium">English</Label>
+              <Label htmlFor="en" className="cursor-pointer font-normal text-sm flex-1">
+                English
+              </Label>
+            </div>
+          </RadioGroup>
+        </CardContent>
+      </Card>
+
+      <Card className="shadow-none border-border">
+        <CardHeader className="px-6 pt-5 pb-3">
+          <CardTitle className="text-sm font-medium">{t.settings.themeTitle}</CardTitle>
+          <CardDescription className="text-xs">{t.settings.themeDesc}</CardDescription>
+        </CardHeader>
+        <CardContent className="px-6 pb-5">
+          <RadioGroup
+            value={theme}
+            onValueChange={(val) => setTheme(val as "light" | "dark")}
+            className="space-y-2"
+            data-testid="radio-theme"
+          >
+            <div className="flex items-center gap-3 py-2 px-3 rounded-md hover:bg-muted/50 transition-colors cursor-pointer">
+              <RadioGroupItem value="light" id="light" />
+              <Label htmlFor="light" className="cursor-pointer font-normal text-sm flex-1">
+                {t.settings.light}
+              </Label>
+            </div>
+            <div className="flex items-center gap-3 py-2 px-3 rounded-md hover:bg-muted/50 transition-colors cursor-pointer">
+              <RadioGroupItem value="dark" id="dark" />
+              <Label htmlFor="dark" className="cursor-pointer font-normal text-sm flex-1">
+                {t.settings.dark}
+              </Label>
             </div>
           </RadioGroup>
         </CardContent>

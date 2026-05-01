@@ -12,8 +12,8 @@ export function useApplications() {
     if (stored) {
       try {
         setApplications(JSON.parse(stored));
-      } catch (e) {
-        console.error("Failed to parse applications from local storage", e);
+      } catch {
+        // ignore
       }
     }
     setIsLoaded(true);
@@ -34,20 +34,28 @@ export function useApplications() {
     return newApp;
   };
 
-  const updateApplication = (id: string, updates: Partial<Omit<Application, "id" | "createdAt">>) => {
-    const newApps = applications.map((app) => 
+  const updateApplication = (
+    id: string,
+    updates: Partial<Omit<Application, "id" | "createdAt">>
+  ) => {
+    const newApps = applications.map((app) =>
       app.id === id ? { ...app, ...updates } : app
     );
     saveApplications(newApps);
   };
 
   const deleteApplication = (id: string) => {
-    const newApps = applications.filter((app) => app.id !== id);
-    saveApplications(newApps);
+    saveApplications(applications.filter((app) => app.id !== id));
   };
 
-  const getApplication = (id: string) => {
-    return applications.find((app) => app.id === id);
+  const getApplication = (id: string) =>
+    applications.find((app) => app.id === id);
+
+  const toggleDeadlineCompleted = (id: string) => {
+    const app = applications.find((a) => a.id === id);
+    if (app) {
+      updateApplication(id, { deadlineCompleted: !app.deadlineCompleted });
+    }
   };
 
   return {
@@ -57,5 +65,6 @@ export function useApplications() {
     updateApplication,
     deleteApplication,
     getApplication,
+    toggleDeadlineCompleted,
   };
 }

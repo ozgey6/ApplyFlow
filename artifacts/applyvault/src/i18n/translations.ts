@@ -5,7 +5,9 @@ export const translations = {
       dashboard: "Gösterge Paneli",
       newApplication: "Yeni Başvuru",
       settings: "Ayarlar",
-      language: "Dil Seçimi"
+      language: "Dil Seçimi",
+      tasks: "Görevler",
+      planned: "Planlananlar",
     },
     dashboard: {
       totalApplications: "Toplam Başvuru",
@@ -16,7 +18,10 @@ export const translations = {
       filterStatus: "Durum filtresi",
       allStatuses: "Tümü",
       noApplications: "Henüz başvuru eklenmedi.",
-      addNew: "Yeni Ekle"
+      addNew: "Yeni Ekle",
+      upcomingTasks: "Yaklaşan Görevler",
+      noUpcomingTasks: "Yaklaşan görev yok.",
+      viewAll: "Tümünü gör",
     },
     table: {
       company: "Şirket",
@@ -34,7 +39,7 @@ export const translations = {
       deleteCancel: "İptal",
       deleteConfirmBtn: "Sil",
       viewDetails: "Detaylar",
-      emailSent: "Gönderildi"
+      emailSent: "Gönderildi",
     },
     form: {
       newTitle: "Yeni Başvuru",
@@ -47,6 +52,7 @@ export const translations = {
       notes: "Notlar",
       cvFileName: "CV Dosya Adı",
       coverLetterFileName: "Ön Yazı Dosya Adı",
+      applicationLink: "Başvuru Linki",
       linkedinSection: "LinkedIn Takibi",
       hrContacted: "İK ile iletişime geçildi mi?",
       teamContacted: "Ekip ile iletişime geçildi mi?",
@@ -56,19 +62,24 @@ export const translations = {
       emailAddress: "E-posta Adresi",
       emailDate: "E-posta Tarihi",
       emailNote: "E-posta Notu",
+      deadlineSection: "Deadline",
+      hasDeadline: "Bu başvuru için bir deadline var mı?",
+      deadlineType: "Tür",
+      deadlineDate: "Son Tarih",
+      deadlineNote: "Not",
       save: "Kaydet",
       cancel: "İptal",
       selectDate: "Tarih seçin",
       optional: "(İsteğe bağlı)",
       saveSuccess: "Başvuru başarıyla kaydedildi.",
-      deleteSuccess: "Başvuru silindi."
+      deleteSuccess: "Başvuru silindi.",
     },
     status: {
       "Başvuruldu": "Başvuruldu",
       "Beklemede": "Beklemede",
       "Mülakat": "Mülakat",
       "Reddedildi": "Reddedildi",
-      "Kabul edildi": "Kabul edildi"
+      "Kabul edildi": "Kabul edildi",
     },
     platforms: {
       "LinkedIn": "LinkedIn",
@@ -76,7 +87,14 @@ export const translations = {
       "Kariyer.net": "Kariyer.net",
       "E-posta": "E-posta",
       "Şirket sitesi": "Şirket sitesi",
-      "Diğer": "Diğer"
+      "Diğer": "Diğer",
+    },
+    deadlineTypes: {
+      "Video mülakat": "Video mülakat",
+      "Case study": "Case study",
+      "Evrak gönderimi": "Evrak gönderimi",
+      "Follow-up": "Follow-up",
+      "Diğer": "Diğer",
     },
     details: {
       title: "Başvuru Detayları",
@@ -85,8 +103,49 @@ export const translations = {
       generalInfo: "Genel Bilgiler",
       files: "Dosyalar",
       tracking: "Takip",
-      createdAt: "Oluşturulma Tarihi"
-    }
+      createdAt: "Oluşturulma Tarihi",
+      deadline: "Deadline",
+      applicationLink: "İlan Linki",
+    },
+    tasks: {
+      title: "Görevler",
+      noTasks: "Henüz deadline'lı görev yok.",
+      pending: "Bekliyor",
+      done: "Tamamlandı",
+      markDone: "Tamamlandı",
+      markPending: "Geri al",
+      company: "Şirket",
+      type: "Tür",
+      deadline: "Son Tarih",
+      status: "Durum",
+      overdue: "Geçti",
+    },
+    planned: {
+      title: "Planlananlar",
+      noPlanned: "Henüz planlanan başvuru yok.",
+      addNew: "Yeni Ekle",
+      newTitle: "Yeni Planlanan Başvuru",
+      editTitle: "Planlamayı Düzenle",
+      convert: "Başvuruya Dönüştür",
+      companyName: "Şirket Adı",
+      position: "Pozisyon",
+      applicationLink: "Başvuru Linki",
+      notes: "Notlar",
+      plannedDate: "Planlanan Tarih",
+      delete: "Sil",
+      deleteConfirm: "Bu planı silmek istediğinize emin misiniz?",
+      deleteCancel: "İptal",
+      deleteConfirmBtn: "Sil",
+      save: "Kaydet",
+      cancel: "İptal",
+      convertSuccess: "Başvuruya dönüştürüldü.",
+    },
+    settings: {
+      themeTitle: "Tema",
+      themeDesc: "Arayüz temasını seçin.",
+      light: "Açık Mod",
+      dark: "Koyu Mod",
+    },
   },
   en: {
     app: {
@@ -94,7 +153,9 @@ export const translations = {
       dashboard: "Dashboard",
       newApplication: "New Application",
       settings: "Settings",
-      language: "Language"
+      language: "Language",
+      tasks: "Tasks",
+      planned: "Planned",
     },
     dashboard: {
       totalApplications: "Total Applications",
@@ -105,7 +166,10 @@ export const translations = {
       filterStatus: "Filter status",
       allStatuses: "All",
       noApplications: "No applications added yet.",
-      addNew: "Add New"
+      addNew: "Add New",
+      upcomingTasks: "Upcoming Tasks",
+      noUpcomingTasks: "No upcoming tasks.",
+      viewAll: "View all",
     },
     table: {
       company: "Company",
@@ -123,7 +187,7 @@ export const translations = {
       deleteCancel: "Cancel",
       deleteConfirmBtn: "Delete",
       viewDetails: "View Details",
-      emailSent: "Sent"
+      emailSent: "Sent",
     },
     form: {
       newTitle: "New Application",
@@ -136,6 +200,7 @@ export const translations = {
       notes: "Notes",
       cvFileName: "CV File Name",
       coverLetterFileName: "Cover Letter File Name",
+      applicationLink: "Application Link",
       linkedinSection: "LinkedIn Tracking",
       hrContacted: "HR contacted?",
       teamContacted: "Team contacted?",
@@ -145,19 +210,24 @@ export const translations = {
       emailAddress: "Email Address",
       emailDate: "Email Date",
       emailNote: "Email Note",
+      deadlineSection: "Deadline",
+      hasDeadline: "Is there a deadline for this application?",
+      deadlineType: "Type",
+      deadlineDate: "Due Date",
+      deadlineNote: "Note",
       save: "Save",
       cancel: "Cancel",
       selectDate: "Select date",
       optional: "(Optional)",
       saveSuccess: "Application saved successfully.",
-      deleteSuccess: "Application deleted."
+      deleteSuccess: "Application deleted.",
     },
     status: {
       "Başvuruldu": "Applied",
       "Beklemede": "Pending",
       "Mülakat": "Interview",
       "Reddedildi": "Rejected",
-      "Kabul edildi": "Accepted"
+      "Kabul edildi": "Accepted",
     },
     platforms: {
       "LinkedIn": "LinkedIn",
@@ -165,7 +235,14 @@ export const translations = {
       "Kariyer.net": "Kariyer.net",
       "E-posta": "Email",
       "Şirket sitesi": "Company site",
-      "Diğer": "Other"
+      "Diğer": "Other",
+    },
+    deadlineTypes: {
+      "Video mülakat": "Video interview",
+      "Case study": "Case study",
+      "Evrak gönderimi": "Document submission",
+      "Follow-up": "Follow-up",
+      "Diğer": "Other",
     },
     details: {
       title: "Application Details",
@@ -174,9 +251,50 @@ export const translations = {
       generalInfo: "General Information",
       files: "Files",
       tracking: "Tracking",
-      createdAt: "Created At"
-    }
-  }
+      createdAt: "Created At",
+      deadline: "Deadline",
+      applicationLink: "Job Listing Link",
+    },
+    tasks: {
+      title: "Tasks",
+      noTasks: "No deadline tasks yet.",
+      pending: "Pending",
+      done: "Done",
+      markDone: "Mark done",
+      markPending: "Undo",
+      company: "Company",
+      type: "Type",
+      deadline: "Due Date",
+      status: "Status",
+      overdue: "Overdue",
+    },
+    planned: {
+      title: "Planned",
+      noPlanned: "No planned applications yet.",
+      addNew: "Add New",
+      newTitle: "New Planned Application",
+      editTitle: "Edit Plan",
+      convert: "Convert to Application",
+      companyName: "Company Name",
+      position: "Position",
+      applicationLink: "Application Link",
+      notes: "Notes",
+      plannedDate: "Planned Date",
+      delete: "Delete",
+      deleteConfirm: "Are you sure you want to delete this plan?",
+      deleteCancel: "Cancel",
+      deleteConfirmBtn: "Delete",
+      save: "Save",
+      cancel: "Cancel",
+      convertSuccess: "Converted to application.",
+    },
+    settings: {
+      themeTitle: "Theme",
+      themeDesc: "Choose your interface theme.",
+      light: "Light Mode",
+      dark: "Dark Mode",
+    },
+  },
 };
 
 export type Language = "tr" | "en";
