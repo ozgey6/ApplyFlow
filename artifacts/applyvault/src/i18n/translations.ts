@@ -1,7 +1,7 @@
 export const translations = {
   tr: {
     app: {
-      name: "ApplyVault",
+      name: "ApplyFlow",
       dashboard: "Gösterge Paneli",
       newApplication: "Yeni Başvuru",
       settings: "Ayarlar",
@@ -149,7 +149,7 @@ export const translations = {
   },
   en: {
     app: {
-      name: "ApplyVault",
+      name: "ApplyFlow",
       dashboard: "Dashboard",
       newApplication: "New Application",
       settings: "Settings",
