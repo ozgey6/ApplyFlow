@@ -33,7 +33,8 @@ export const translations = {
       deleteConfirm: "Bu başvuruyu silmek istediğinize emin misiniz?",
       deleteCancel: "İptal",
       deleteConfirmBtn: "Sil",
-      viewDetails: "Detaylar"
+      viewDetails: "Detaylar",
+      emailSent: "Gönderildi"
     },
     form: {
       newTitle: "Yeni Başvuru",
@@ -121,7 +122,8 @@ export const translations = {
       deleteConfirm: "Are you sure you want to delete this application?",
       deleteCancel: "Cancel",
       deleteConfirmBtn: "Delete",
-      viewDetails: "View Details"
+      viewDetails: "View Details",
+      emailSent: "Sent"
     },
     form: {
       newTitle: "New Application",

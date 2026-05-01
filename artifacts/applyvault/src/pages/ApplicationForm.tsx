@@ -1,11 +1,11 @@
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import { useLocation, useParams } from "wouter";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import * as z from "zod";
 import { useApplications } from "@/hooks/use-applications";
 import { useLanguage } from "@/hooks/use-language";
-import { Application, ApplicationStatus, Platform } from "@/types/application";
+import { Platform, ApplicationStatus } from "@/types/application";
 import { Button } from "@/components/ui/button";
 import {
   Form,
@@ -26,16 +26,28 @@ import {
 } from "@/components/ui/select";
 import { Switch } from "@/components/ui/switch";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { Separator } from "@/components/ui/separator";
-import { ArrowLeft } from "lucide-react";
+import { ArrowLeft, ChevronDown, ChevronRight } from "lucide-react";
 import { toast } from "sonner";
 
 const formSchema = z.object({
-  companyName: z.string().min(1, { message: "Required" }),
-  position: z.string().min(1, { message: "Required" }),
-  platform: z.enum(["LinkedIn", "Youthall", "Kariyer.net", "E-posta", "Şirket sitesi", "Diğer"]),
-  applicationDate: z.string().min(1, { message: "Required" }),
-  status: z.enum(["Başvuruldu", "Beklemede", "Mülakat", "Reddedildi", "Kabul edildi"]),
+  companyName: z.string().min(1, { message: "Zorunlu alan" }),
+  position: z.string().min(1, { message: "Zorunlu alan" }),
+  platform: z.enum([
+    "LinkedIn",
+    "Youthall",
+    "Kariyer.net",
+    "E-posta",
+    "Şirket sitesi",
+    "Diğer",
+  ]),
+  applicationDate: z.string().min(1, { message: "Zorunlu alan" }),
+  status: z.enum([
+    "Başvuruldu",
+    "Beklemede",
+    "Mülakat",
+    "Reddedildi",
+    "Kabul edildi",
+  ]),
   notes: z.string().optional(),
   cvFileName: z.string().optional(),
   coverLetterFileName: z.string().optional(),
@@ -51,9 +63,13 @@ const formSchema = z.object({
 export default function ApplicationForm() {
   const params = useParams();
   const isEditing = params.id && params.id !== "new";
-  const { getApplication, addApplication, updateApplication, isLoaded } = useApplications();
+  const { getApplication, addApplication, updateApplication, isLoaded } =
+    useApplications();
   const { t } = useLanguage();
   const [, setLocation] = useLocation();
+
+  const [linkedinOpen, setLinkedinOpen] = useState(false);
+  const [emailOpen, setEmailOpen] = useState(false);
 
   const form = useForm<z.infer<typeof formSchema>>({
     resolver: zodResolver(formSchema),
@@ -61,7 +77,7 @@ export default function ApplicationForm() {
       companyName: "",
       position: "",
       platform: "LinkedIn",
-      applicationDate: new Date().toISOString().split('T')[0],
+      applicationDate: new Date().toISOString().split("T")[0],
       status: "Başvuruldu",
       notes: "",
       cvFileName: "",
@@ -86,7 +102,7 @@ export default function ApplicationForm() {
           companyName: app.companyName,
           position: app.position,
           platform: app.platform,
-          applicationDate: app.applicationDate.split('T')[0],
+          applicationDate: app.applicationDate.split("T")[0],
           status: app.status,
           notes: app.notes || "",
           cvFileName: app.cvFileName || "",
@@ -96,9 +112,19 @@ export default function ApplicationForm() {
           linkedinNote: app.linkedinNote || "",
           emailSent: app.emailSent,
           emailAddress: app.emailAddress || "",
-          emailDate: app.emailDate ? app.emailDate.split('T')[0] : "",
+          emailDate: app.emailDate ? app.emailDate.split("T")[0] : "",
           emailNote: app.emailNote || "",
         });
+        if (
+          app.linkedinHrContacted ||
+          app.linkedinTeamContacted ||
+          app.linkedinNote
+        ) {
+          setLinkedinOpen(true);
+        }
+        if (app.emailSent) {
+          setEmailOpen(true);
+        }
       } else {
         setLocation("/404");
       }
@@ -120,24 +146,26 @@ export default function ApplicationForm() {
   if (!isLoaded) return null;
 
   return (
-    <div className="max-w-3xl mx-auto space-y-6 animate-in fade-in duration-500">
-      <div className="flex items-center gap-4">
-        <Button variant="ghost" size="icon" onClick={() => window.history.back()}>
-          <ArrowLeft className="w-5 h-5" />
+    <div className="max-w-2xl mx-auto space-y-6">
+      <div className="flex items-center gap-3">
+        <Button
+          variant="ghost"
+          size="icon"
+          onClick={() => window.history.back()}
+          className="text-muted-foreground"
+        >
+          <ArrowLeft className="w-4 h-4" />
         </Button>
-        <h1 className="text-2xl font-bold tracking-tight">
+        <h1 className="text-xl font-semibold tracking-tight">
           {isEditing ? t.form.editTitle : t.form.newTitle}
         </h1>
       </div>
 
       <Form {...form}>
-        <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-8">
-          <Card className="shadow-sm">
-            <CardHeader>
-              <CardTitle className="text-lg">{t.details.generalInfo}</CardTitle>
-            </CardHeader>
-            <CardContent className="space-y-6">
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+        <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-5">
+          <Card className="shadow-none border-border">
+            <CardContent className="p-6 space-y-5">
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
                 <FormField
                   control={form.control}
                   name="companyName"
@@ -145,7 +173,11 @@ export default function ApplicationForm() {
                     <FormItem>
                       <FormLabel>{t.form.companyName}</FormLabel>
                       <FormControl>
-                        <Input placeholder="Acme Corp" {...field} />
+                        <Input
+                          placeholder="Acme Corp"
+                          {...field}
+                          data-testid="input-company-name"
+                        />
                       </FormControl>
                       <FormMessage />
                     </FormItem>
@@ -158,7 +190,11 @@ export default function ApplicationForm() {
                     <FormItem>
                       <FormLabel>{t.form.positionName}</FormLabel>
                       <FormControl>
-                        <Input placeholder="Frontend Developer" {...field} />
+                        <Input
+                          placeholder="Frontend Developer"
+                          {...field}
+                          data-testid="input-position"
+                        />
                       </FormControl>
                       <FormMessage />
                     </FormItem>
@@ -170,15 +206,20 @@ export default function ApplicationForm() {
                   render={({ field }) => (
                     <FormItem>
                       <FormLabel>{t.form.platform}</FormLabel>
-                      <Select onValueChange={field.onChange} defaultValue={field.value}>
+                      <Select
+                        onValueChange={field.onChange}
+                        value={field.value}
+                      >
                         <FormControl>
-                          <SelectTrigger>
-                            <SelectValue placeholder="Select platform" />
+                          <SelectTrigger data-testid="select-platform">
+                            <SelectValue />
                           </SelectTrigger>
                         </FormControl>
                         <SelectContent>
-                          {(Object.keys(t.platforms) as Platform[]).map(p => (
-                            <SelectItem key={p} value={p}>{t.platforms[p]}</SelectItem>
+                          {(Object.keys(t.platforms) as Platform[]).map((p) => (
+                            <SelectItem key={p} value={p}>
+                              {t.platforms[p]}
+                            </SelectItem>
                           ))}
                         </SelectContent>
                       </Select>
@@ -193,7 +234,11 @@ export default function ApplicationForm() {
                     <FormItem>
                       <FormLabel>{t.form.applicationDate}</FormLabel>
                       <FormControl>
-                        <Input type="date" {...field} />
+                        <Input
+                          type="date"
+                          {...field}
+                          data-testid="input-date"
+                        />
                       </FormControl>
                       <FormMessage />
                     </FormItem>
@@ -203,17 +248,24 @@ export default function ApplicationForm() {
                   control={form.control}
                   name="status"
                   render={({ field }) => (
-                    <FormItem>
+                    <FormItem className="md:col-span-2">
                       <FormLabel>{t.form.status}</FormLabel>
-                      <Select onValueChange={field.onChange} defaultValue={field.value}>
+                      <Select
+                        onValueChange={field.onChange}
+                        value={field.value}
+                      >
                         <FormControl>
-                          <SelectTrigger>
-                            <SelectValue placeholder="Select status" />
+                          <SelectTrigger data-testid="select-status">
+                            <SelectValue />
                           </SelectTrigger>
                         </FormControl>
                         <SelectContent>
-                          {(Object.keys(t.status) as ApplicationStatus[]).map(s => (
-                            <SelectItem key={s} value={s}>{t.status[s]}</SelectItem>
+                          {(
+                            Object.keys(t.status) as ApplicationStatus[]
+                          ).map((s) => (
+                            <SelectItem key={s} value={s}>
+                              {t.status[s]}
+                            </SelectItem>
                           ))}
                         </SelectContent>
                       </Select>
@@ -227,182 +279,248 @@ export default function ApplicationForm() {
                 name="notes"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>{t.form.notes} {t.form.optional}</FormLabel>
+                    <FormLabel>
+                      {t.form.notes}{" "}
+                      <span className="text-muted-foreground font-normal text-xs">
+                        {t.form.optional}
+                      </span>
+                    </FormLabel>
                     <FormControl>
-                      <Textarea className="min-h-[100px]" placeholder="..." {...field} />
+                      <Textarea
+                        className="min-h-[90px] resize-none"
+                        placeholder="..."
+                        {...field}
+                        data-testid="textarea-notes"
+                      />
                     </FormControl>
                     <FormMessage />
                   </FormItem>
                 )}
               />
-            </CardContent>
-          </Card>
-
-          <Card className="shadow-sm">
-            <CardHeader>
-              <CardTitle className="text-lg">{t.details.files}</CardTitle>
-            </CardHeader>
-            <CardContent className="grid grid-cols-1 md:grid-cols-2 gap-6">
-              <FormField
-                control={form.control}
-                name="cvFileName"
-                render={({ field }) => (
-                  <FormItem>
-                    <FormLabel>{t.form.cvFileName} {t.form.optional}</FormLabel>
-                    <FormControl>
-                      <Input placeholder="resume_v2.pdf" {...field} />
-                    </FormControl>
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
-              <FormField
-                control={form.control}
-                name="coverLetterFileName"
-                render={({ field }) => (
-                  <FormItem>
-                    <FormLabel>{t.form.coverLetterFileName} {t.form.optional}</FormLabel>
-                    <FormControl>
-                      <Input placeholder="cover_letter_acme.pdf" {...field} />
-                    </FormControl>
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
-            </CardContent>
-          </Card>
-
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
-            <Card className="shadow-sm">
-              <CardHeader>
-                <CardTitle className="text-lg">{t.form.linkedinSection}</CardTitle>
-              </CardHeader>
-              <CardContent className="space-y-6">
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
                 <FormField
                   control={form.control}
-                  name="linkedinHrContacted"
-                  render={({ field }) => (
-                    <FormItem className="flex flex-row items-center justify-between rounded-lg border p-4 shadow-sm">
-                      <div className="space-y-0.5">
-                        <FormLabel className="text-base">{t.form.hrContacted}</FormLabel>
-                      </div>
-                      <FormControl>
-                        <Switch
-                          checked={field.value}
-                          onCheckedChange={field.onChange}
-                        />
-                      </FormControl>
-                    </FormItem>
-                  )}
-                />
-                <FormField
-                  control={form.control}
-                  name="linkedinTeamContacted"
-                  render={({ field }) => (
-                    <FormItem className="flex flex-row items-center justify-between rounded-lg border p-4 shadow-sm">
-                      <div className="space-y-0.5">
-                        <FormLabel className="text-base">{t.form.teamContacted}</FormLabel>
-                      </div>
-                      <FormControl>
-                        <Switch
-                          checked={field.value}
-                          onCheckedChange={field.onChange}
-                        />
-                      </FormControl>
-                    </FormItem>
-                  )}
-                />
-                <FormField
-                  control={form.control}
-                  name="linkedinNote"
+                  name="cvFileName"
                   render={({ field }) => (
                     <FormItem>
-                      <FormLabel>{t.form.linkedinNote} {t.form.optional}</FormLabel>
+                      <FormLabel>
+                        {t.form.cvFileName}{" "}
+                        <span className="text-muted-foreground font-normal text-xs">
+                          {t.form.optional}
+                        </span>
+                      </FormLabel>
                       <FormControl>
-                        <Input placeholder="..." {...field} />
+                        <Input placeholder="resume_v2.pdf" {...field} />
                       </FormControl>
                       <FormMessage />
                     </FormItem>
                   )}
                 />
-              </CardContent>
-            </Card>
-
-            <Card className="shadow-sm">
-              <CardHeader>
-                <CardTitle className="text-lg">{t.form.emailSection}</CardTitle>
-              </CardHeader>
-              <CardContent className="space-y-6">
                 <FormField
                   control={form.control}
-                  name="emailSent"
+                  name="coverLetterFileName"
                   render={({ field }) => (
-                    <FormItem className="flex flex-row items-center justify-between rounded-lg border p-4 shadow-sm">
-                      <div className="space-y-0.5">
-                        <FormLabel className="text-base">{t.form.emailSent}</FormLabel>
-                      </div>
+                    <FormItem>
+                      <FormLabel>
+                        {t.form.coverLetterFileName}{" "}
+                        <span className="text-muted-foreground font-normal text-xs">
+                          {t.form.optional}
+                        </span>
+                      </FormLabel>
                       <FormControl>
-                        <Switch
-                          checked={field.value}
-                          onCheckedChange={field.onChange}
-                        />
+                        <Input placeholder="cover_letter.pdf" {...field} />
                       </FormControl>
+                      <FormMessage />
                     </FormItem>
                   )}
                 />
+              </div>
+            </CardContent>
+          </Card>
 
-                {emailSent && (
-                  <div className="space-y-4 animate-in fade-in slide-in-from-top-2">
-                    <FormField
-                      control={form.control}
-                      name="emailAddress"
-                      render={({ field }) => (
-                        <FormItem>
-                          <FormLabel>{t.form.emailAddress}</FormLabel>
-                          <FormControl>
-                            <Input type="email" placeholder="hr@acme.com" {...field} />
-                          </FormControl>
-                          <FormMessage />
-                        </FormItem>
-                      )}
-                    />
-                    <FormField
-                      control={form.control}
-                      name="emailDate"
-                      render={({ field }) => (
-                        <FormItem>
-                          <FormLabel>{t.form.emailDate}</FormLabel>
-                          <FormControl>
-                            <Input type="date" {...field} />
-                          </FormControl>
-                          <FormMessage />
-                        </FormItem>
-                      )}
-                    />
-                    <FormField
-                      control={form.control}
-                      name="emailNote"
-                      render={({ field }) => (
-                        <FormItem>
-                          <FormLabel>{t.form.emailNote} {t.form.optional}</FormLabel>
-                          <FormControl>
-                            <Input placeholder="..." {...field} />
-                          </FormControl>
-                          <FormMessage />
-                        </FormItem>
-                      )}
-                    />
-                  </div>
-                )}
+          <Card className="shadow-none border-border overflow-hidden">
+            <button
+              type="button"
+              className="w-full flex items-center justify-between px-6 py-4 text-left hover:bg-muted/40 transition-colors"
+              onClick={() => setLinkedinOpen((o) => !o)}
+              data-testid="toggle-linkedin-section"
+            >
+              <CardTitle className="text-sm font-medium">
+                {t.form.linkedinSection}
+              </CardTitle>
+              {linkedinOpen ? (
+                <ChevronDown className="w-4 h-4 text-muted-foreground" />
+              ) : (
+                <ChevronRight className="w-4 h-4 text-muted-foreground" />
+              )}
+            </button>
+            {linkedinOpen && (
+              <CardContent className="px-6 pb-6 pt-0 space-y-5 border-t border-border">
+                <div className="pt-5 space-y-4">
+                  <FormField
+                    control={form.control}
+                    name="linkedinHrContacted"
+                    render={({ field }) => (
+                      <FormItem className="flex flex-row items-center justify-between">
+                        <FormLabel className="font-normal text-sm text-muted-foreground">
+                          {t.form.hrContacted}
+                        </FormLabel>
+                        <FormControl>
+                          <Switch
+                            checked={field.value}
+                            onCheckedChange={field.onChange}
+                            data-testid="switch-hr-contacted"
+                          />
+                        </FormControl>
+                      </FormItem>
+                    )}
+                  />
+                  <FormField
+                    control={form.control}
+                    name="linkedinTeamContacted"
+                    render={({ field }) => (
+                      <FormItem className="flex flex-row items-center justify-between">
+                        <FormLabel className="font-normal text-sm text-muted-foreground">
+                          {t.form.teamContacted}
+                        </FormLabel>
+                        <FormControl>
+                          <Switch
+                            checked={field.value}
+                            onCheckedChange={field.onChange}
+                            data-testid="switch-team-contacted"
+                          />
+                        </FormControl>
+                      </FormItem>
+                    )}
+                  />
+                  <FormField
+                    control={form.control}
+                    name="linkedinNote"
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel>
+                          {t.form.linkedinNote}{" "}
+                          <span className="text-muted-foreground font-normal text-xs">
+                            {t.form.optional}
+                          </span>
+                        </FormLabel>
+                        <FormControl>
+                          <Input placeholder="..." {...field} />
+                        </FormControl>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
+                </div>
               </CardContent>
-            </Card>
-          </div>
+            )}
+          </Card>
 
-          <div className="flex justify-end gap-4 pt-4">
-            <Button type="button" variant="outline" onClick={() => window.history.back()}>
+          <Card className="shadow-none border-border overflow-hidden">
+            <button
+              type="button"
+              className="w-full flex items-center justify-between px-6 py-4 text-left hover:bg-muted/40 transition-colors"
+              onClick={() => setEmailOpen((o) => !o)}
+              data-testid="toggle-email-section"
+            >
+              <CardTitle className="text-sm font-medium">
+                {t.form.emailSection}
+              </CardTitle>
+              {emailOpen ? (
+                <ChevronDown className="w-4 h-4 text-muted-foreground" />
+              ) : (
+                <ChevronRight className="w-4 h-4 text-muted-foreground" />
+              )}
+            </button>
+            {emailOpen && (
+              <CardContent className="px-6 pb-6 pt-0 space-y-5 border-t border-border">
+                <div className="pt-5 space-y-4">
+                  <FormField
+                    control={form.control}
+                    name="emailSent"
+                    render={({ field }) => (
+                      <FormItem className="flex flex-row items-center justify-between">
+                        <FormLabel className="font-normal text-sm text-muted-foreground">
+                          {t.form.emailSent}
+                        </FormLabel>
+                        <FormControl>
+                          <Switch
+                            checked={field.value}
+                            onCheckedChange={field.onChange}
+                            data-testid="switch-email-sent"
+                          />
+                        </FormControl>
+                      </FormItem>
+                    )}
+                  />
+                  {emailSent && (
+                    <div className="space-y-4 pt-2 border-t border-border/50">
+                      <FormField
+                        control={form.control}
+                        name="emailAddress"
+                        render={({ field }) => (
+                          <FormItem>
+                            <FormLabel>{t.form.emailAddress}</FormLabel>
+                            <FormControl>
+                              <Input
+                                type="email"
+                                placeholder="hr@acme.com"
+                                {...field}
+                                data-testid="input-email-address"
+                              />
+                            </FormControl>
+                            <FormMessage />
+                          </FormItem>
+                        )}
+                      />
+                      <FormField
+                        control={form.control}
+                        name="emailDate"
+                        render={({ field }) => (
+                          <FormItem>
+                            <FormLabel>{t.form.emailDate}</FormLabel>
+                            <FormControl>
+                              <Input type="date" {...field} />
+                            </FormControl>
+                            <FormMessage />
+                          </FormItem>
+                        )}
+                      />
+                      <FormField
+                        control={form.control}
+                        name="emailNote"
+                        render={({ field }) => (
+                          <FormItem>
+                            <FormLabel>
+                              {t.form.emailNote}{" "}
+                              <span className="text-muted-foreground font-normal text-xs">
+                                {t.form.optional}
+                              </span>
+                            </FormLabel>
+                            <FormControl>
+                              <Input placeholder="..." {...field} />
+                            </FormControl>
+                            <FormMessage />
+                          </FormItem>
+                        )}
+                      />
+                    </div>
+                  )}
+                </div>
+              </CardContent>
+            )}
+          </Card>
+
+          <div className="flex justify-end gap-3 pt-2">
+            <Button
+              type="button"
+              variant="outline"
+              onClick={() => window.history.back()}
+              data-testid="button-cancel"
+            >
               {t.form.cancel}
             </Button>
-            <Button type="submit">
+            <Button type="submit" data-testid="button-save">
               {t.form.save}
             </Button>
           </div>

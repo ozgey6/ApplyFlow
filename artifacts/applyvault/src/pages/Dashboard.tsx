@@ -4,21 +4,17 @@ import { useLanguage } from "@/hooks/use-language";
 import { Link, useLocation } from "wouter";
 import { ApplicationStatus } from "@/types/application";
 import { StatusBadge } from "@/components/StatusBadge";
-import { format } from "date-fns";
-import { tr, enUS } from "date-fns/locale";
-import { 
-  Plus, 
-  Search, 
-  MoreHorizontal, 
-  Edit, 
-  Trash2, 
-  Check, 
-  X, 
-  Briefcase, 
-  Building, 
-  XCircle, 
+import {
+  Plus,
+  Search,
+  Edit,
+  Trash2,
+  Briefcase,
+  XCircle,
   CheckCircle2,
-  Clock
+  Clock,
+  Check,
+  Minus,
 } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import {
@@ -38,12 +34,6 @@ import {
   TableRow,
 } from "@/components/ui/table";
 import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuTrigger,
-} from "@/components/ui/dropdown-menu";
-import {
   AlertDialog,
   AlertDialogAction,
   AlertDialogCancel,
@@ -57,7 +47,7 @@ import { Card, CardContent } from "@/components/ui/card";
 
 export default function Dashboard() {
   const { applications, isLoaded, deleteApplication } = useApplications();
-  const { t, language } = useLanguage();
+  const { t } = useLanguage();
   const [, setLocation] = useLocation();
 
   const [search, setSearch] = useState("");
@@ -65,20 +55,28 @@ export default function Dashboard() {
   const [deleteId, setDeleteId] = useState<string | null>(null);
 
   const filteredApps = useMemo(() => {
-    return applications.filter(app => {
-      const matchesSearch = app.companyName.toLowerCase().includes(search.toLowerCase()) || 
-                            app.position.toLowerCase().includes(search.toLowerCase());
-      const matchesStatus = statusFilter === "all" || app.status === statusFilter;
-      return matchesSearch && matchesStatus;
-    }).sort((a, b) => new Date(b.applicationDate).getTime() - new Date(a.applicationDate).getTime());
+    return applications
+      .filter((app) => {
+        const matchesSearch =
+          app.companyName.toLowerCase().includes(search.toLowerCase()) ||
+          app.position.toLowerCase().includes(search.toLowerCase());
+        const matchesStatus =
+          statusFilter === "all" || app.status === statusFilter;
+        return matchesSearch && matchesStatus;
+      })
+      .sort(
+        (a, b) =>
+          new Date(b.applicationDate).getTime() -
+          new Date(a.applicationDate).getTime()
+      );
   }, [applications, search, statusFilter]);
 
   const stats = useMemo(() => {
     return {
       total: applications.length,
-      interviews: applications.filter(a => a.status === "Mülakat").length,
-      rejected: applications.filter(a => a.status === "Reddedildi").length,
-      accepted: applications.filter(a => a.status === "Kabul edildi").length,
+      interviews: applications.filter((a) => a.status === "Mülakat").length,
+      rejected: applications.filter((a) => a.status === "Reddedildi").length,
+      accepted: applications.filter((a) => a.status === "Kabul edildi").length,
     };
   }, [applications]);
 
@@ -92,90 +90,113 @@ export default function Dashboard() {
   if (!isLoaded) return null;
 
   return (
-    <div className="space-y-8 animate-in fade-in duration-500">
+    <div className="space-y-8">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <h1 className="text-3xl font-bold tracking-tight text-foreground">{t.app.dashboard}</h1>
-          <p className="text-muted-foreground mt-1">
-            {stats.total === 0 ? t.dashboard.noApplications : `${stats.total} application${stats.total !== 1 ? 's' : ''} tracked`}
+          <h1 className="text-2xl font-semibold tracking-tight text-foreground">
+            {t.app.dashboard}
+          </h1>
+          <p className="text-sm text-muted-foreground mt-1">
+            {stats.total === 0
+              ? t.dashboard.noApplications
+              : `${stats.total} ${t.dashboard.totalApplications.toLowerCase()}`}
           </p>
         </div>
         <Link href="/new">
-          <Button className="gap-2">
+          <Button className="gap-2" data-testid="button-add-new">
             <Plus className="w-4 h-4" />
             {t.dashboard.addNew}
           </Button>
         </Link>
       </div>
 
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-        <Card className="border-border shadow-sm">
-          <CardContent className="p-6 flex items-center gap-4">
-            <div className="p-3 bg-primary/10 text-primary rounded-lg">
-              <Briefcase className="w-5 h-5" />
+      <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
+        <Card className="border-border shadow-none">
+          <CardContent className="p-5 flex items-center gap-4">
+            <div className="p-2.5 bg-primary/8 text-primary rounded-lg">
+              <Briefcase className="w-4 h-4" />
             </div>
             <div>
-              <p className="text-sm font-medium text-muted-foreground">{t.dashboard.totalApplications}</p>
-              <h3 className="text-2xl font-bold">{stats.total}</h3>
+              <p className="text-xs text-muted-foreground">
+                {t.dashboard.totalApplications}
+              </p>
+              <h3 className="text-xl font-semibold mt-0.5">{stats.total}</h3>
             </div>
           </CardContent>
         </Card>
-        <Card className="border-border shadow-sm">
-          <CardContent className="p-6 flex items-center gap-4">
-            <div className="p-3 bg-blue-100 text-blue-700 dark:bg-blue-900/30 dark:text-blue-400 rounded-lg">
-              <Clock className="w-5 h-5" />
+        <Card className="border-border shadow-none">
+          <CardContent className="p-5 flex items-center gap-4">
+            <div className="p-2.5 bg-blue-50 text-blue-600 rounded-lg">
+              <Clock className="w-4 h-4" />
             </div>
             <div>
-              <p className="text-sm font-medium text-muted-foreground">{t.dashboard.interviews}</p>
-              <h3 className="text-2xl font-bold">{stats.interviews}</h3>
+              <p className="text-xs text-muted-foreground">
+                {t.dashboard.interviews}
+              </p>
+              <h3 className="text-xl font-semibold mt-0.5">
+                {stats.interviews}
+              </h3>
             </div>
           </CardContent>
         </Card>
-        <Card className="border-border shadow-sm">
-          <CardContent className="p-6 flex items-center gap-4">
-            <div className="p-3 bg-red-100 text-red-700 dark:bg-red-900/30 dark:text-red-400 rounded-lg">
-              <XCircle className="w-5 h-5" />
+        <Card className="border-border shadow-none">
+          <CardContent className="p-5 flex items-center gap-4">
+            <div className="p-2.5 bg-red-50 text-red-500 rounded-lg">
+              <XCircle className="w-4 h-4" />
             </div>
             <div>
-              <p className="text-sm font-medium text-muted-foreground">{t.dashboard.rejected}</p>
-              <h3 className="text-2xl font-bold">{stats.rejected}</h3>
+              <p className="text-xs text-muted-foreground">
+                {t.dashboard.rejected}
+              </p>
+              <h3 className="text-xl font-semibold mt-0.5">
+                {stats.rejected}
+              </h3>
             </div>
           </CardContent>
         </Card>
-        <Card className="border-border shadow-sm">
-          <CardContent className="p-6 flex items-center gap-4">
-            <div className="p-3 bg-green-100 text-green-700 dark:bg-green-900/30 dark:text-green-400 rounded-lg">
-              <CheckCircle2 className="w-5 h-5" />
+        <Card className="border-border shadow-none">
+          <CardContent className="p-5 flex items-center gap-4">
+            <div className="p-2.5 bg-green-50 text-green-600 rounded-lg">
+              <CheckCircle2 className="w-4 h-4" />
             </div>
             <div>
-              <p className="text-sm font-medium text-muted-foreground">{t.dashboard.accepted}</p>
-              <h3 className="text-2xl font-bold">{stats.accepted}</h3>
+              <p className="text-xs text-muted-foreground">
+                {t.dashboard.accepted}
+              </p>
+              <h3 className="text-xl font-semibold mt-0.5">
+                {stats.accepted}
+              </h3>
             </div>
           </CardContent>
         </Card>
       </div>
 
       <div className="space-y-4">
-        <div className="flex flex-col sm:flex-row gap-4">
-          <div className="relative flex-1 max-w-sm">
+        <div className="flex flex-col sm:flex-row gap-3">
+          <div className="relative flex-1 max-w-xs">
             <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
-            <Input 
-              placeholder={t.dashboard.searchCompany} 
+            <Input
+              placeholder={t.dashboard.searchCompany}
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               className="pl-9"
+              data-testid="input-search"
             />
           </div>
-          <div className="w-full sm:w-48">
+          <div className="w-full sm:w-44">
             <Select value={statusFilter} onValueChange={setStatusFilter}>
-              <SelectTrigger>
+              <SelectTrigger data-testid="select-status-filter">
                 <SelectValue placeholder={t.dashboard.filterStatus} />
               </SelectTrigger>
               <SelectContent>
                 <SelectItem value="all">{t.dashboard.allStatuses}</SelectItem>
-                {(Object.keys(t.status) as ApplicationStatus[]).map(status => (
-                  <SelectItem key={status} value={status}>{t.status[status]}</SelectItem>
-                ))}
+                {(Object.keys(t.status) as ApplicationStatus[]).map(
+                  (status) => (
+                    <SelectItem key={status} value={status}>
+                      {t.status[status]}
+                    </SelectItem>
+                  )
+                )}
               </SelectContent>
             </Select>
           </div>
@@ -184,70 +205,113 @@ export default function Dashboard() {
         <div className="border border-border rounded-lg bg-card overflow-hidden">
           <Table>
             <TableHeader>
-              <TableRow className="hover:bg-transparent">
-                <TableHead className="w-[200px]">{t.table.company}</TableHead>
-                <TableHead>{t.table.position}</TableHead>
-                <TableHead>{t.table.date}</TableHead>
-                <TableHead>{t.table.platform}</TableHead>
-                <TableHead>{t.table.status}</TableHead>
-                <TableHead className="text-center">{t.table.hr}</TableHead>
-                <TableHead className="text-center">{t.table.team}</TableHead>
-                <TableHead className="text-center">{t.table.email}</TableHead>
-                <TableHead className="text-right">{t.table.actions}</TableHead>
+              <TableRow className="hover:bg-transparent border-b border-border">
+                <TableHead className="w-[200px] py-3 font-medium">
+                  {t.table.company}
+                </TableHead>
+                <TableHead className="py-3 font-medium">
+                  {t.table.position}
+                </TableHead>
+                <TableHead className="py-3 font-medium">
+                  {t.table.status}
+                </TableHead>
+                <TableHead className="py-3 font-medium">LinkedIn</TableHead>
+                <TableHead className="py-3 font-medium">
+                  {t.table.email}
+                </TableHead>
+                <TableHead className="py-3 font-medium text-right">
+                  {t.table.actions}
+                </TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
               {filteredApps.length === 0 ? (
                 <TableRow>
-                  <TableCell colSpan={9} className="h-32 text-center text-muted-foreground">
+                  <TableCell
+                    colSpan={6}
+                    className="h-32 text-center text-muted-foreground text-sm"
+                  >
                     {t.dashboard.noApplications}
                   </TableCell>
                 </TableRow>
               ) : (
-                filteredApps.map(app => (
-                  <TableRow key={app.id} className="cursor-pointer group" onClick={() => setLocation(`/application/${app.id}`)}>
-                    <TableCell className="font-medium">
-                      <div className="flex items-center gap-2">
-                        <Building className="w-4 h-4 text-muted-foreground" />
-                        {app.companyName}
+                filteredApps.map((app) => (
+                  <TableRow
+                    key={app.id}
+                    data-testid={`row-application-${app.id}`}
+                    className="cursor-pointer hover:bg-muted/40 border-b border-border/50 last:border-0"
+                    onClick={() => setLocation(`/application/${app.id}`)}
+                  >
+                    <TableCell className="py-4 font-medium">
+                      {app.companyName}
+                    </TableCell>
+                    <TableCell className="py-4 text-muted-foreground">
+                      {app.position}
+                    </TableCell>
+                    <TableCell className="py-4">
+                      <StatusBadge status={app.status} />
+                    </TableCell>
+                    <TableCell className="py-4">
+                      <span className="text-sm text-muted-foreground inline-flex items-center gap-2">
+                        <span className="inline-flex items-center gap-1">
+                          <span className="text-xs text-muted-foreground/60">
+                            {t.table.hr}
+                          </span>
+                          {app.linkedinHrContacted ? (
+                            <Check className="w-3.5 h-3.5 text-green-600" />
+                          ) : (
+                            <Minus className="w-3.5 h-3.5 text-muted-foreground/30" />
+                          )}
+                        </span>
+                        <span className="text-muted-foreground/30">·</span>
+                        <span className="inline-flex items-center gap-1">
+                          <span className="text-xs text-muted-foreground/60">
+                            {t.table.team}
+                          </span>
+                          {app.linkedinTeamContacted ? (
+                            <Check className="w-3.5 h-3.5 text-green-600" />
+                          ) : (
+                            <Minus className="w-3.5 h-3.5 text-muted-foreground/30" />
+                          )}
+                        </span>
+                      </span>
+                    </TableCell>
+                    <TableCell className="py-4">
+                      {app.emailSent ? (
+                        <span className="text-sm text-green-700 bg-green-50 px-2 py-0.5 rounded-full font-medium">
+                          {t.table.emailSent}
+                        </span>
+                      ) : (
+                        <span className="text-sm text-muted-foreground/40">
+                          —
+                        </span>
+                      )}
+                    </TableCell>
+                    <TableCell
+                      className="py-4 text-right"
+                      onClick={(e) => e.stopPropagation()}
+                    >
+                      <div className="flex items-center justify-end gap-1">
+                        <Button
+                          variant="ghost"
+                          size="sm"
+                          className="h-8 px-2 text-muted-foreground hover:text-foreground"
+                          onClick={() => setLocation(`/edit/${app.id}`)}
+                          data-testid={`button-edit-${app.id}`}
+                        >
+                          <Edit className="w-3.5 h-3.5 mr-1" />
+                          <span className="text-xs">{t.table.edit}</span>
+                        </Button>
+                        <Button
+                          variant="ghost"
+                          size="sm"
+                          className="h-8 px-2 text-muted-foreground hover:text-destructive"
+                          onClick={() => setDeleteId(app.id)}
+                          data-testid={`button-delete-${app.id}`}
+                        >
+                          <Trash2 className="w-3.5 h-3.5" />
+                        </Button>
                       </div>
-                    </TableCell>
-                    <TableCell>{app.position}</TableCell>
-                    <TableCell className="text-muted-foreground">
-                      {format(new Date(app.applicationDate), 'MMM d, yyyy', { locale: language === 'tr' ? tr : enUS })}
-                    </TableCell>
-                    <TableCell className="text-muted-foreground">{t.platforms[app.platform]}</TableCell>
-                    <TableCell><StatusBadge status={app.status} /></TableCell>
-                    <TableCell className="text-center">
-                      {app.linkedinHrContacted ? <Check className="w-4 h-4 text-green-600 mx-auto" /> : <X className="w-4 h-4 text-muted-foreground/30 mx-auto" />}
-                    </TableCell>
-                    <TableCell className="text-center">
-                      {app.linkedinTeamContacted ? <Check className="w-4 h-4 text-green-600 mx-auto" /> : <X className="w-4 h-4 text-muted-foreground/30 mx-auto" />}
-                    </TableCell>
-                    <TableCell className="text-center">
-                      {app.emailSent ? <Check className="w-4 h-4 text-green-600 mx-auto" /> : <X className="w-4 h-4 text-muted-foreground/30 mx-auto" />}
-                    </TableCell>
-                    <TableCell className="text-right" onClick={(e) => e.stopPropagation()}>
-                      <DropdownMenu>
-                        <DropdownMenuTrigger asChild>
-                          <Button variant="ghost" size="icon" className="opacity-0 group-hover:opacity-100 transition-opacity h-8 w-8">
-                            <MoreHorizontal className="w-4 h-4" />
-                          </Button>
-                        </DropdownMenuTrigger>
-                        <DropdownMenuContent align="end">
-                          <DropdownMenuItem onClick={() => setLocation(`/application/${app.id}`)}>
-                            {t.table.viewDetails}
-                          </DropdownMenuItem>
-                          <DropdownMenuItem onClick={() => setLocation(`/edit/${app.id}`)}>
-                            <Edit className="w-4 h-4 mr-2" />
-                            {t.table.edit}
-                          </DropdownMenuItem>
-                          <DropdownMenuItem onClick={() => setDeleteId(app.id)} className="text-destructive focus:text-destructive">
-                            <Trash2 className="w-4 h-4 mr-2" />
-                            {t.table.delete}
-                          </DropdownMenuItem>
-                        </DropdownMenuContent>
-                      </DropdownMenu>
                     </TableCell>
                   </TableRow>
                 ))
@@ -257,7 +321,10 @@ export default function Dashboard() {
         </div>
       </div>
 
-      <AlertDialog open={!!deleteId} onOpenChange={(open) => !open && setDeleteId(null)}>
+      <AlertDialog
+        open={!!deleteId}
+        onOpenChange={(open) => !open && setDeleteId(null)}
+      >
         <AlertDialogContent>
           <AlertDialogHeader>
             <AlertDialogTitle>{t.table.delete}</AlertDialogTitle>
@@ -267,7 +334,11 @@ export default function Dashboard() {
           </AlertDialogHeader>
           <AlertDialogFooter>
             <AlertDialogCancel>{t.table.deleteCancel}</AlertDialogCancel>
-            <AlertDialogAction onClick={handleDelete} className="bg-destructive text-destructive-foreground hover:bg-destructive/90">
+            <AlertDialogAction
+              onClick={handleDelete}
+              className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
+              data-testid="button-confirm-delete"
+            >
               {t.table.deleteConfirmBtn}
             </AlertDialogAction>
           </AlertDialogFooter>
