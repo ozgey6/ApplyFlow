@@ -106,18 +106,11 @@ export default function Dashboard() {
   if (!isLoaded) return null;
 
   return (
-    <div className="space-y-8">
+    <div className="space-y-6">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-        <div>
-          <h1 className="text-2xl font-semibold tracking-tight text-foreground">
-            {t.app.dashboard}
-          </h1>
-          <p className="text-sm text-muted-foreground mt-1">
-            {stats.total === 0
-              ? t.dashboard.noApplications
-              : `${stats.total} ${t.dashboard.totalApplications.toLowerCase()}`}
-          </p>
-        </div>
+        <h1 className="text-2xl font-semibold tracking-tight text-foreground">
+          {t.app.dashboard}
+        </h1>
         <Link href="/new">
           <Button className="gap-2" data-testid="button-add-new">
             <Plus className="w-4 h-4" />
@@ -125,107 +118,6 @@ export default function Dashboard() {
           </Button>
         </Link>
       </div>
-
-      <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
-        <Card className="border-border shadow-none">
-          <CardContent className="p-5 flex items-center gap-4">
-            <div className="p-2.5 bg-primary/8 text-primary rounded-lg">
-              <Briefcase className="w-4 h-4" />
-            </div>
-            <div>
-              <p className="text-xs text-muted-foreground">{t.dashboard.totalApplications}</p>
-              <h3 className="text-xl font-semibold mt-0.5">{stats.total}</h3>
-            </div>
-          </CardContent>
-        </Card>
-        <Card className="border-border shadow-none">
-          <CardContent className="p-5 flex items-center gap-4">
-            <div className="p-2.5 bg-blue-50 dark:bg-blue-950/40 text-blue-600 rounded-lg">
-              <Clock className="w-4 h-4" />
-            </div>
-            <div>
-              <p className="text-xs text-muted-foreground">{t.dashboard.interviews}</p>
-              <h3 className="text-xl font-semibold mt-0.5">{stats.interviews}</h3>
-            </div>
-          </CardContent>
-        </Card>
-        <Card className="border-border shadow-none">
-          <CardContent className="p-5 flex items-center gap-4">
-            <div className="p-2.5 bg-red-50 dark:bg-red-950/40 text-red-500 rounded-lg">
-              <XCircle className="w-4 h-4" />
-            </div>
-            <div>
-              <p className="text-xs text-muted-foreground">{t.dashboard.rejected}</p>
-              <h3 className="text-xl font-semibold mt-0.5">{stats.rejected}</h3>
-            </div>
-          </CardContent>
-        </Card>
-        <Card className="border-border shadow-none">
-          <CardContent className="p-5 flex items-center gap-4">
-            <div className="p-2.5 bg-green-50 dark:bg-green-950/40 text-green-600 rounded-lg">
-              <CheckCircle2 className="w-4 h-4" />
-            </div>
-            <div>
-              <p className="text-xs text-muted-foreground">{t.dashboard.accepted}</p>
-              <h3 className="text-xl font-semibold mt-0.5">{stats.accepted}</h3>
-            </div>
-          </CardContent>
-        </Card>
-      </div>
-
-      {upcomingTasks.length > 0 && (
-        <div className="space-y-2">
-          <div className="flex items-center justify-between">
-            <h2 className="text-sm font-medium text-muted-foreground">
-              {t.dashboard.upcomingTasks}
-            </h2>
-            <Link href="/tasks">
-              <button className="text-xs text-primary hover:underline">
-                {t.dashboard.viewAll}
-              </button>
-            </Link>
-          </div>
-          <div className="border border-border rounded-lg overflow-hidden divide-y divide-border/50">
-            {upcomingTasks.map((app) => {
-              const d = new Date(app.deadlineDate!);
-              const isUrgent = isPast(d) || isToday(d);
-              return (
-                <div
-                  key={app.id}
-                  className="flex items-center gap-3 px-4 py-3 bg-card hover:bg-muted/30 transition-colors cursor-pointer"
-                  onClick={() => setLocation(`/application/${app.id}`)}
-                >
-                  <button
-                    onClick={(e) => {
-                      e.stopPropagation();
-                      toggleDeadlineCompleted(app.id);
-                    }}
-                    className="text-muted-foreground hover:text-primary transition-colors shrink-0"
-                  >
-                    <Circle className="w-4 h-4" />
-                  </button>
-                  <div className="flex-1 min-w-0">
-                    <span className="text-sm font-medium">{app.companyName}</span>
-                    <span className="text-xs text-muted-foreground ml-2">
-                      {app.deadlineType
-                        ? t.deadlineTypes[app.deadlineType as DeadlineType]
-                        : ""}
-                    </span>
-                  </div>
-                  <span
-                    className={`text-xs flex items-center gap-1 shrink-0 ${
-                      isUrgent ? "text-red-500 font-medium" : "text-muted-foreground"
-                    }`}
-                  >
-                    {isUrgent && <AlertCircle className="w-3 h-3" />}
-                    {format(d, "d MMM", { locale })}
-                  </span>
-                </div>
-              );
-            })}
-          </div>
-        </div>
-      )}
 
       <div className="space-y-4">
         <div className="flex flex-col sm:flex-row gap-3">
@@ -377,6 +269,107 @@ export default function Dashboard() {
             </TableBody>
           </Table>
         </div>
+      </div>
+
+      {upcomingTasks.length > 0 && (
+        <div className="space-y-2">
+          <div className="flex items-center justify-between">
+            <h2 className="text-sm font-medium text-muted-foreground">
+              {t.dashboard.upcomingTasks}
+            </h2>
+            <Link href="/tasks">
+              <button className="text-xs text-primary hover:underline">
+                {t.dashboard.viewAll}
+              </button>
+            </Link>
+          </div>
+          <div className="border border-border rounded-lg overflow-hidden divide-y divide-border/50">
+            {upcomingTasks.map((app) => {
+              const d = new Date(app.deadlineDate!);
+              const isUrgent = isPast(d) || isToday(d);
+              return (
+                <div
+                  key={app.id}
+                  className="flex items-center gap-3 px-4 py-3 bg-card hover:bg-muted/30 transition-colors cursor-pointer"
+                  onClick={() => setLocation(`/application/${app.id}`)}
+                >
+                  <button
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      toggleDeadlineCompleted(app.id);
+                    }}
+                    className="text-muted-foreground hover:text-primary transition-colors shrink-0"
+                  >
+                    <Circle className="w-4 h-4" />
+                  </button>
+                  <div className="flex-1 min-w-0">
+                    <span className="text-sm font-medium">{app.companyName}</span>
+                    <span className="text-xs text-muted-foreground ml-2">
+                      {app.deadlineType
+                        ? t.deadlineTypes[app.deadlineType as DeadlineType]
+                        : ""}
+                    </span>
+                  </div>
+                  <span
+                    className={`text-xs flex items-center gap-1 shrink-0 ${
+                      isUrgent ? "text-red-500 font-medium" : "text-muted-foreground"
+                    }`}
+                  >
+                    {isUrgent && <AlertCircle className="w-3 h-3" />}
+                    {format(d, "d MMM", { locale })}
+                  </span>
+                </div>
+              );
+            })}
+          </div>
+        </div>
+      )}
+
+      <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
+        <Card className="border-border shadow-none">
+          <CardContent className="p-5 flex items-center gap-4">
+            <div className="p-2.5 bg-primary/8 text-primary rounded-lg">
+              <Briefcase className="w-4 h-4" />
+            </div>
+            <div>
+              <p className="text-xs text-muted-foreground">{t.dashboard.totalApplications}</p>
+              <h3 className="text-xl font-semibold mt-0.5">{stats.total}</h3>
+            </div>
+          </CardContent>
+        </Card>
+        <Card className="border-border shadow-none">
+          <CardContent className="p-5 flex items-center gap-4">
+            <div className="p-2.5 bg-blue-50 dark:bg-blue-950/40 text-blue-600 rounded-lg">
+              <Clock className="w-4 h-4" />
+            </div>
+            <div>
+              <p className="text-xs text-muted-foreground">{t.dashboard.interviews}</p>
+              <h3 className="text-xl font-semibold mt-0.5">{stats.interviews}</h3>
+            </div>
+          </CardContent>
+        </Card>
+        <Card className="border-border shadow-none">
+          <CardContent className="p-5 flex items-center gap-4">
+            <div className="p-2.5 bg-red-50 dark:bg-red-950/40 text-red-500 rounded-lg">
+              <XCircle className="w-4 h-4" />
+            </div>
+            <div>
+              <p className="text-xs text-muted-foreground">{t.dashboard.rejected}</p>
+              <h3 className="text-xl font-semibold mt-0.5">{stats.rejected}</h3>
+            </div>
+          </CardContent>
+        </Card>
+        <Card className="border-border shadow-none">
+          <CardContent className="p-5 flex items-center gap-4">
+            <div className="p-2.5 bg-green-50 dark:bg-green-950/40 text-green-600 rounded-lg">
+              <CheckCircle2 className="w-4 h-4" />
+            </div>
+            <div>
+              <p className="text-xs text-muted-foreground">{t.dashboard.accepted}</p>
+              <h3 className="text-xl font-semibold mt-0.5">{stats.accepted}</h3>
+            </div>
+          </CardContent>
+        </Card>
       </div>
 
       <AlertDialog open={!!deleteId} onOpenChange={(open) => !open && setDeleteId(null)}>
